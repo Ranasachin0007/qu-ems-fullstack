@@ -2,7 +2,7 @@
   "name": "qu-ems-root",
   "version": "1.0.0",
   "scripts": {
-    "build": "cd frontend && npm install && npm run build",
+    "build": "cd frontend && npm install && npm run build && cd .. && rm -rf public && cp -r frontend/dist public",
     "postinstall": "npx playwright install",
     "test:e2e": "npx playwright test --config=e2e/playwright.config.ts",
     "test:e2e:report": "npx playwright show-report test-results/html"
