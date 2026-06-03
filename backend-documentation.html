@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>QU-EMS Backend Architecture &amp; API Documentation</title>
+            <style>
+/* From extension vscode.github */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+.vscode-dark img[src$=\#gh-light-mode-only],
+.vscode-light img[src$=\#gh-dark-mode-only],
+.vscode-high-contrast:not(.vscode-high-contrast-light) img[src$=\#gh-light-mode-only],
+.vscode-high-contrast-light img[src$=\#gh-dark-mode-only] {
+	display: none;
+}
+
+</style>
+            
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/markdown.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/highlight.css">
+<style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe WPC', 'Segoe UI', system-ui, 'Ubuntu', 'Droid Sans', sans-serif;
+                font-size: 14px;
+                line-height: 1.6;
+            }
+        </style>
+        <style>
+.task-list-item {
+    list-style-type: none;
+}
+
+.task-list-item-checkbox {
+    margin-left: -20px;
+    vertical-align: middle;
+    pointer-events: none;
+}
+</style>
+<style>
+:root {
+  --color-note: #0969da;
+  --color-tip: #1a7f37;
+  --color-warning: #9a6700;
+  --color-severe: #bc4c00;
+  --color-caution: #d1242f;
+  --color-important: #8250df;
+}
+
+</style>
+<style>
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-note: #2f81f7;
+    --color-tip: #3fb950;
+    --color-warning: #d29922;
+    --color-severe: #db6d28;
+    --color-caution: #f85149;
+    --color-important: #a371f7;
+  }
+}
+
+</style>
+<style>
+.markdown-alert {
+  padding: 0.5rem 1rem;
+  margin-bottom: 16px;
+  color: inherit;
+  border-left: .25em solid #888;
+}
+
+.markdown-alert>:first-child {
+  margin-top: 0
+}
+
+.markdown-alert>:last-child {
+  margin-bottom: 0
+}
+
+.markdown-alert .markdown-alert-title {
+  display: flex;
+  font-weight: 500;
+  align-items: center;
+  line-height: 1
+}
+
+.markdown-alert .markdown-alert-title .octicon {
+  margin-right: 0.5rem;
+  display: inline-block;
+  overflow: visible !important;
+  vertical-align: text-bottom;
+  fill: currentColor;
+}
+
+.markdown-alert.markdown-alert-note {
+  border-left-color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-note .markdown-alert-title {
+  color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-important {
+  border-left-color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-important .markdown-alert-title {
+  color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-warning {
+  border-left-color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-warning .markdown-alert-title {
+  color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-tip {
+  border-left-color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-tip .markdown-alert-title {
+  color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-caution {
+  border-left-color: var(--color-caution);
+}
+
+.markdown-alert.markdown-alert-caution .markdown-alert-title {
+  color: var(--color-caution);
+}
+
+</style>
+        
+        </head>
+        <body class="vscode-body vscode-light">
+            <h1 id="qu-ems-backend-architecture--api-documentation">QU-EMS Backend Architecture &amp; API Documentation</h1>
+<h2 id="1-technology-stack">1. Technology Stack</h2>
+<p>The QU-EMS backend is a robust, modular web application built using modern Python frameworks to ensure high performance, scalability, and developer productivity.</p>
+<h3 id="core-technologies">Core Technologies</h3>
+<ul>
+<li><strong>Python 3.10+</strong>: The primary programming language.</li>
+<li><strong>FastAPI</strong>: A modern, fast (high-performance) web framework for building APIs with Python based on standard Python type hints. Selected for its built-in OpenAPI documentation, asynchronous capabilities, and excellent developer experience.</li>
+<li><strong>SQLAlchemy (Async)</strong>: The Python SQL toolkit and Object Relational Mapper. Used in asynchronous mode (<code>ext.asyncio</code>) to ensure non-blocking database queries, crucial for handling high concurrency.</li>
+<li><strong>Pydantic V2</strong>: Used heavily for data validation and settings management using Python type annotations. Defines API request/response schemas.</li>
+<li><strong>SQLite / PostgreSQL</strong>: The database layer. SQLite is used for local development, with seamless transition to PostgreSQL for production environments via SQLAlchemy dialects.</li>
+<li><strong>Alembic</strong>: Lightweight database migration tool for usage with SQLAlchemy.</li>
+</ul>
+<h3 id="security--authentication">Security &amp; Authentication</h3>
+<ul>
+<li><strong>Passlib</strong>: For secure password hashing (using <code>bcrypt</code> algorithm).</li>
+<li><strong>PyJWT</strong>: For generating and validating JSON Web Tokens (JWT) for stateless user authentication and role-based access control (RBAC).</li>
+</ul>
+<hr>
+<h2 id="2-architectural-patterns">2. Architectural Patterns</h2>
+<p>The application follows a clean, layered architecture separating concerns across different modules.</p>
+<h3 id="layered-architecture">Layered Architecture</h3>
+<ol>
+<li><strong>Routing Layer (<code>routers/</code>)</strong>: Defines the API endpoints (<code>@router.get</code>, <code>@router.post</code>, etc.). Responsible for HTTP request parsing, input validation (via Pydantic), and returning HTTP responses. It delegates business logic to the service layer.</li>
+<li><strong>Service Layer (<code>services/</code> - optional but recommended for complex logic)</strong>: Contains the core business logic. It orchestrates interactions between different repositories/models.</li>
+<li><strong>Data Access Layer (<code>models/</code> &amp; <code>database.py</code>)</strong>:
+<ul>
+<li><code>models/</code>: Contains the SQLAlchemy ORM definitions (<code>Base.metadata</code>).</li>
+<li><code>schemas/</code> (Pydantic): Represents the data transfer objects (DTOs) used to validate incoming API data and serialize outgoing data.</li>
+</ul>
+</li>
+<li><strong>Dependencies (<code>dependencies.py</code>)</strong>: Utilizes FastAPI's powerful dependency injection system to handle:
+<ul>
+<li>Database session lifecycle (yielding <code>AsyncSession</code>).</li>
+<li>Authentication and Authorization (e.g., <code>get_current_user</code>, <code>get_current_admin</code>).</li>
+</ul>
+</li>
+</ol>
+<h3 id="core-entities-models">Core Entities (Models)</h3>
+<ul>
+<li><strong>User</strong>: Represents Students, Teachers, Volunteers, and Admins. Handles authentication credentials and RBAC roles.</li>
+<li><strong>Event</strong>: Core entity representing a campus event. Includes metadata (capacity, bounty, status) stored via JSON serialization in descriptions or separate columns.</li>
+<li><strong>EventRegistration</strong>: Tracks student registrations to events. Includes attendance status and timestamps.</li>
+<li><strong>EventAssignment</strong>: Tracks task assignments and credit (bounty/EXP) approvals for Volunteers and Teachers.</li>
+</ul>
+<hr>
+<h2 id="3-key-methodologies--implementations">3. Key Methodologies &amp; Implementations</h2>
+<h3 id="asynchronous-io">Asynchronous I/O</h3>
+<p>The entire request lifecycle, from HTTP routing to database querying, is fully asynchronous.</p>
+<pre><code class="language-python"><span class="hljs-meta">@router.get(<span class="hljs-params"><span class="hljs-string">&quot;/events&quot;</span></span>)</span>
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">def</span> <span class="hljs-title function_">get_events</span>(<span class="hljs-params">db: AsyncSession = Depends(<span class="hljs-params">get_db</span>)</span>):
+    result = <span class="hljs-keyword">await</span> db.execute(select(Event))
+    <span class="hljs-keyword">return</span> result.scalars().<span class="hljs-built_in">all</span>()
+</code></pre>
+<p>This design allows the server to handle thousands of concurrent connections efficiently, which is critical during peak event registration windows.</p>
+<h3 id="role-based-access-control-rbac">Role-Based Access Control (RBAC)</h3>
+<p>Security is enforced using JWTs and FastAPI dependency injection. Routes are protected based on user roles:</p>
+<ul>
+<li><code>get_current_user</code>: Ensures the user is authenticated.</li>
+<li><code>require_role(allowed_roles=[&quot;ADMIN&quot;, &quot;TEACHER&quot;])</code>: A factory dependency that checks the user's role against a list of permitted roles before allowing access to an endpoint.</li>
+</ul>
+<h3 id="metadata-handling">Metadata Handling</h3>
+<p>To provide flexibility without altering the database schema frequently, the system encodes complex event metadata (e.g., capacity, registered counts, bounty, UI accent colors) into a serialized JSON string within the <code>description</code> or a dedicated <code>metadata</code> column. The frontend decodes this string.</p>
+<h3 id="seamless-database-migrations">Seamless Database Migrations</h3>
+<p>Changes to the SQLAlchemy models are tracked using Alembic. Developers generate migration scripts (<code>alembic revision --autogenerate</code>) and apply them (<code>alembic upgrade head</code>) to keep the database schema in sync with the codebase without data loss.</p>
+<hr>
+<h2 id="4-api-structure-overview">4. API Structure Overview</h2>
+<p>The API is structured around RESTful principles:</p>
+<ul>
+<li>
+<p><strong>Auth</strong></p>
+<ul>
+<li><code>POST /api/auth/register</code>: Create a new user.</li>
+<li><code>POST /api/auth/login</code>: Authenticate and receive an access token.</li>
+</ul>
+</li>
+<li>
+<p><strong>Events</strong></p>
+<ul>
+<li><code>GET /api/events/</code>: List all public/verified events.</li>
+<li><code>POST /api/events/</code>: (Admin/Teacher) Create a new event.</li>
+<li><code>GET /api/events/{event_id}</code>: Retrieve event details.</li>
+</ul>
+</li>
+<li>
+<p><strong>Registrations (Students)</strong></p>
+<ul>
+<li><code>POST /api/registrations/</code>: Register for an event.</li>
+<li><code>GET /api/registrations/my-tickets</code>: Get user's registered events.</li>
+</ul>
+</li>
+<li>
+<p><strong>Attendance &amp; Assignments (Volunteers/Teachers)</strong></p>
+<ul>
+<li><code>POST /api/attendance/mark</code>: Mark a student present (QR scan integration).</li>
+<li><code>GET /api/assignments/</code>: Get pending approvals for Teachers.</li>
+</ul>
+</li>
+</ul>
+<p><em>Detailed interactive documentation is automatically generated by FastAPI and available at <code>/docs</code> (Swagger UI) or <code>/redoc</code> when running the backend.</em></p>
+
+            
+            
+        </body>
+        </html>

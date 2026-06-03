@@ -1,0 +1,214 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Mail, ArrowLeft, CheckCircle, Cpu, Terminal, ShieldAlert, Key } from 'lucide-react';
+import { forgotPassword } from '../../services/authService';
+
+export default function ForgotPassword() {
+  const [email, setEmail] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      await forgotPassword({ email });
+      setIsSubmitted(true); // Hide form, show success state
+    } catch (err) {
+      alert(err?.response?.data?.detail || 'Datalink override execution failed. Check coordinates.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex bg-[#0a0a0f] text-[#e0e0e0] font-mono relative overflow-hidden selection:bg-[#ff00ff] selection:text-white">
+      
+      {/* ================= CYBERPUNK STYLES INJECTION ================= */}
+      <style dangerouslySetInnerHTML={{__html: `
+        .scanlines::before {
+          content: " ";
+          display: block;
+          position: absolute;
+          top: 0; left: 0; bottom: 0; right: 0;
+          background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+          z-index: 50;
+          background-size: 100% 2px, 3px 100%;
+          pointer-events: none;
+        }
+        .cyber-chamfer {
+          clip-path: polygon(0 15px, 15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px));
+        }
+        .cyber-chamfer-sm {
+          clip-path: polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px));
+        }
+        @keyframes blink {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0; }
+        }
+        .cursor-blink {
+          animation: blink 1s step-end infinite;
+        }
+      `}} />
+
+      {/* Global Scanline Overlay */}
+      <div className="scanlines fixed inset-0"></div>
+      
+      {/* Grid Pattern Background */}
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,0,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,0,255,0.02)_1px,transparent_1px)] bg-[size:40px_40px] z-0"></div>
+
+      {/* ================= LEFT SIDE (SYSTEM ALERT BOOT LOG) ================= */}
+      <div className="hidden lg:flex lg:w-1/2 bg-[#0a0a0f] border-r border-[#2a2a3a] flex-col justify-between p-12 relative overflow-hidden z-10">
+        
+        {/* Glow accents (Magenta/Red focus for recovery) */}
+        <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
+          <div className="absolute top-1/4 -left-1/4 w-1/2 h-1/2 bg-[#ff00ff]/10 blur-[100px] rounded-full"></div>
+          <div className="absolute bottom-1/4 -right-1/4 w-1/2 h-1/2 bg-[#ff3366]/10 blur-[100px] rounded-full"></div>
+        </div>
+
+        {/* Header Logo */}
+        <Link to="/" className="relative z-10 flex items-center gap-4 w-fit group">
+          <div className="w-12 h-12 border border-[#00d4ff] bg-[#00d4ff]/10 flex items-center justify-center text-[#00d4ff] shadow-[0_0_15px_#00d4ff40] cyber-chamfer-sm group-hover:bg-[#00d4ff] group-hover:text-[#0a0a0f] transition-all duration-300">
+            <Cpu className="w-6 h-6" />
+          </div>
+          <span className="text-3xl font-black uppercase tracking-[0.2em] text-[#e0e0e0]">
+            QU-<span className="text-[#00d4ff] drop-shadow-[0_0_5px_#00d4ff]">EMS</span>
+          </span>
+        </Link>
+
+        {/* Boot Sequence Visuals */}
+        <div className="relative z-10 font-mono text-sm max-w-lg mt-12 flex-1">
+          <div className="border-l-2 border-[#ff3366] pl-6 py-2 space-y-4 text-[#6b7280]">
+            <p className="text-[#ff3366] font-bold uppercase tracking-widest flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4" /> System_Access_Failure
+            </p>
+            <p>[ERROR] Invalid clearance codes detected.</p>
+            <p>[WARN] Account locked protocol initiated...</p>
+            <p className="text-[#ff00ff]">[SYS] Requesting identity verification via secure comms.</p>
+            <p>[AWAITING] Input target identifier for passkey reset<span className="cursor-blink text-[#e0e0e0]">_</span></p>
+          </div>
+          
+          <div className="mt-12 p-6 bg-[#12121a] border border-[#ff3366]/30 cyber-chamfer relative overflow-hidden group">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#ff3366] to-transparent opacity-50 group-hover:opacity-100 transition-opacity"></div>
+            <Key className="w-8 h-8 text-[#ff3366] mb-4" />
+            <h1 className="text-3xl font-black uppercase text-white mb-2 tracking-widest drop-shadow-[0_0_5px_#ff3366]">LOST KEY?</h1>
+            <p className="text-[#6b7280] text-xs uppercase tracking-wider leading-relaxed">
+              Initiate the override protocol. We will transmit a secure encryption key to your registered datalink to restore access.
+            </p>
+          </div>
+        </div>
+
+        <div className="relative z-10 text-[#2a2a3a] text-xs font-bold uppercase tracking-[0.3em]">
+          v2.0.4 // Build 8942 // Override_Node
+        </div>
+      </div>
+
+      {/* ================= RIGHT SIDE (RESET FORM & SUCCESS STATE) ================= */}
+      <div className="w-full flex-1 flex items-center justify-center p-8 sm:p-12 relative z-10">
+        
+        {/* Mobile Logo */}
+        <div className="absolute top-8 left-8 flex items-center gap-2 lg:hidden">
+          <div className="w-8 h-8 border border-[#00d4ff] bg-[#00d4ff]/10 flex items-center justify-center text-[#00d4ff] cyber-chamfer-sm">
+            <Cpu className="w-4 h-4" />
+          </div>
+          <span className="text-xl font-black tracking-widest uppercase text-[#e0e0e0]">QU-EMS</span>
+        </div>
+
+        <div className="max-w-md w-full space-y-8">
+          
+          {/* Back Button */}
+          {!isSubmitted && (
+            <Link to="/login" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#6b7280] hover:text-[#00d4ff] hover:drop-shadow-[0_0_5px_#00d4ff] transition-all mb-4">
+              <ArrowLeft className="w-4 h-4" /> Abort_Sequence
+            </Link>
+          )}
+
+          {isSubmitted ? (
+            /* ================= SUCCESS STATE UI ================= */
+            <div className="text-center bg-[#12121a] p-8 border border-[#00ff88]/30 cyber-chamfer shadow-[0_0_30px_#00ff8820] animate-in fade-in slide-in-from-bottom-4 duration-500 relative">
+              <div className="absolute top-0 right-0 p-2 text-[9px] text-[#00ff88]/50 font-bold">STATUS:200</div>
+              
+              <div className="w-20 h-20 bg-[#00ff88]/10 border border-[#00ff88] text-[#00ff88] flex items-center justify-center mx-auto mb-6 cyber-chamfer-sm shadow-[0_0_15px_#00ff8840]">
+                <CheckCircle className="w-10 h-10" />
+              </div>
+              
+              <h2 className="text-2xl font-black text-[#e0e0e0] mb-4 uppercase tracking-widest drop-shadow-[0_0_5px_#00ff88]">
+                Transmission_Sent
+              </h2>
+              
+              <p className="text-[#6b7280] text-xs uppercase tracking-widest mb-8 leading-relaxed">
+                Override instructions dispatched to <br/>
+                <span className="font-bold text-[#00ff88] mt-2 block">{email}</span> <br/>
+                Check secure comms link (and spam filters).
+              </p>
+              
+              <Link 
+                to="/login"
+                className="group relative w-full flex justify-center py-4 px-4 font-black uppercase tracking-[0.2em] text-[#0a0a0f] bg-[#00ff88] cyber-chamfer hover:bg-white hover:shadow-[0_0_30px_#00ff88] transition-all duration-300"
+              >
+                <span className="absolute inset-0 border border-white/50 cyber-chamfer m-1 pointer-events-none group-hover:border-[#00ff88] transition-colors"></span>
+                Return_To_Auth
+              </Link>
+            </div>
+          ) : (
+            /* ================= RESET FORM UI ================= */
+            <>
+              <div className="mb-8 border-b border-[#2a2a3a] pb-6">
+                <h2 className="text-3xl font-black text-[#e0e0e0] mb-2 uppercase tracking-widest flex items-center gap-3">
+                  <span className="text-[#ff00ff]">{'>'}</span> Initialize_Override
+                </h2>
+                <p className="text-[#6b7280] text-xs uppercase tracking-wider mt-3">
+                  Provide user identifier to request a new datalink encryption key.
+                </p>
+              </div>
+
+              <form className="space-y-6 bg-[#12121a] p-8 border border-[#2a2a3a] cyber-chamfer shadow-xl relative" onSubmit={handleSubmit}>
+                
+                <div className="absolute top-0 right-0 p-2 text-[9px] text-[#2a2a3a] font-bold">PORT_8081</div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#6b7280] uppercase tracking-widest mb-2 flex items-center gap-2">
+                    <Terminal className="w-3 h-3" /> Target_Email_Address
+                  </label>
+                  <div className="relative group">
+                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#ff00ff] font-bold">
+                      {'>'}
+                    </div>
+                    <input
+                      type="email"
+                      required
+                      className="block w-full pl-8 pr-4 py-3.5 border border-[#2a2a3a] cyber-chamfer-sm text-[#e0e0e0] bg-[#0a0a0f] placeholder-[#2a2a3a] focus:outline-none focus:border-[#ff00ff] focus:shadow-[0_0_15px_#ff00ff40] transition-all text-sm tracking-wide"
+                      placeholder="ENTER_EMAIL..."
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isLoading || !email}
+                  className="group relative w-full flex justify-center py-5 px-4 font-black uppercase tracking-[0.2em] text-[#0a0a0f] bg-[#ff00ff] cyber-chamfer hover:bg-white hover:shadow-[0_0_30px_#ff00ff] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed mt-8"
+                >
+                  <span className="absolute inset-0 border border-white/50 cyber-chamfer m-1 pointer-events-none group-hover:border-[#ff00ff] transition-colors"></span>
+                  
+                  {isLoading ? (
+                    <span className="flex items-center gap-3">
+                      <svg className="animate-spin h-5 w-5 text-[#0a0a0f]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Transmitting...
+                    </span>
+                  ) : (
+                    "Execute_Override"
+                  )}
+                </button>
+              </form>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
