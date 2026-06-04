@@ -45,7 +45,7 @@ A premium, state-of-the-art Event Management System designed for educational ins
    - `seed_data.sql` (Optional sample data)
 
 **For Existing Installations (Upgrading Schema):**
-If you deployed a previous version of QU-EMS, you must add the new event fields to your database to prevent API errors. 
+If you deployed a previous version of QU-EMS, you must add the new event fields to your database to prevent API errors.
 1. Navigate to the Supabase **SQL Editor**.
 2. Run the `ALTER TABLE` command detailed in `backend/update_db.py` to add columns like `category`, `seats`, and `image` to the `events` table.
 
@@ -248,7 +248,7 @@ NOTIFY pgrst, 'reload schema';
 
 ```sql
 INSERT INTO public.events (title, description, date, location, status, category, accent, type, seats, speaker, credits)
-VALUES 
+VALUES
 ('AI & Machine Learning Workshop', 'A deep dive into neural networks and future tech.', NOW() + INTERVAL '2 days', 'Tech Lab 1', 'VERIFIED', 'Workshop', 'cyan', 'Free', 50, 'Dr. Smith', 5),
 ('Annual Cultural Fest 2026', 'A night of music, dance, and cultural exchange.', NOW() + INTERVAL '5 days', 'Campus Grounds', 'VERIFIED', 'Festival', 'fuchsia', 'Paid', 500, 'Student Council', 10),
 ('Hackathon: Cyber Security', '24-hour intense coding challenge on network security.', NOW() + INTERVAL '10 days', 'IT Block - Room 402', 'PENDING', 'Competition', 'emerald', 'Free', 100, 'Tech Club', 15),
@@ -282,5 +282,4 @@ CREATE POLICY "Allow ALL for anonymous users on attendance" ON public.attendance
 
 ## 📜 License
 Distributed under the MIT License. See `LICENSE` for more information.
-#   q u - e m s - f u l l s t a c k  
- 
+#
